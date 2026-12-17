@@ -1,0 +1,604 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Observadores de Aves en Libertad</title>
+<meta name="claude:search" content="Catálogo interactivo de aves de Catriel (Río Negro) y la región patagónica. Se puede buscar, filtrar por grupo y estado de registro, ordenar por tamaño y abrir una ficha por especie con rasgos, hábitat, dieta y función ecológica. Cada ficha enlaza a las fotos de Argentinat (iNaturalist) de la zona. Cabecera verde oscuro con el logo circular del grupo (un carpintero en vuelo). Guía de campo de aves, field guide, birdwatching.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Concept: guía de campo de la estepa y el río Colorado. Cabecera de tinta verde-río, acento amarillo de jarilla, fichas con barra de tamaño comparada entre las 63 aves. */
+:root{
+  --bg:#EDF0EA; --surface:#F8FAF6; --ink:#15241F; --muted:#55665F; --line:#CBD5CC;
+  --river:#0E5F5B; --river-ink:#FFFFFF; --jarilla:#D9A81C; --jarilla-ink:#2A2205; --barda:#7A6A5C;
+  --head-bg:#0B3F3C; --head-ink:#F2F6F1; --head-muted:#A9C4BE;
+  --s-reg:#0E5F5B; --s-vis:#B98500; --s-veci:#7A6A5C; --s-esp:#55665F; --s-exo:#B3472F; --s-ref:#3E5C94;
+  --shadow:0 1px 2px rgba(20,36,31,.08),0 8px 24px rgba(20,36,31,.06);
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1614; --surface:#14211E; --ink:#E6EFEA; --muted:#95A8A0; --line:#274038;
+  --river:#4FC1B6; --river-ink:#062321; --jarilla:#E7BC3A; --jarilla-ink:#2A2205; --barda:#B2A294;
+  --head-bg:#081F1D; --head-ink:#EEF5F0; --head-muted:#8FB1AA;
+  --s-reg:#4FC1B6; --s-vis:#E7BC3A; --s-veci:#B2A294; --s-esp:#95A8A0; --s-exo:#E5846E; --s-ref:#8DA9E0;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1614; --surface:#14211E; --ink:#E6EFEA; --muted:#95A8A0; --line:#274038;
+  --river:#4FC1B6; --river-ink:#062321; --jarilla:#E7BC3A; --jarilla-ink:#2A2205; --barda:#B2A294;
+  --head-bg:#081F1D; --head-ink:#EEF5F0; --head-muted:#8FB1AA;
+  --s-reg:#4FC1B6; --s-vis:#E7BC3A; --s-veci:#B2A294; --s-esp:#95A8A0; --s-exo:#E5846E; --s-ref:#8DA9E0;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--head-bg)}
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--jarilla);outline-offset:2px}
+
+/* Cabecera */
+.hero{background:var(--head-bg);color:var(--head-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.25rem);padding-bottom:2.25rem;position:relative;overflow:hidden}
+.hero .ridge{position:absolute;inset:auto 0 0 0;height:90px;width:100%;opacity:.5;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"text logo" "text numbers";grid-template-rows:auto 1fr;gap:1.4rem 2rem}
+.hero-text{grid-area:text;align-self:end;min-width:0}
+.kicker{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--head-muted);display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.kicker b{background:var(--jarilla);color:var(--jarilla-ink);padding:.12rem .5rem;border-radius:4px;letter-spacing:.08em}
+.hero h1{font-size:clamp(2.1rem,6vw,3.9rem);font-weight:800;line-height:1;margin-top:.7rem}
+.hero h1 em{font-style:normal;color:var(--jarilla)}
+.hero p{max-width:52ch;color:var(--head-muted);margin:.9rem 0 0}
+.numbers{grid-area:numbers;align-self:end;display:flex;gap:1.6rem;flex-wrap:wrap;justify-content:flex-end}
+.logo-wrap{grid-area:logo;justify-self:end;align-self:start;position:relative;width:clamp(150px,19vw,214px);aspect-ratio:1;margin:12px 12px 0 0}
+.logo-wrap::before{content:"";position:absolute;inset:-11px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--jarilla) 55%,transparent)}
+.logo{display:block;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 14px 26px rgba(0,0,0,.4));transition:transform .5s ease}
+.logo-wrap:hover .logo{transform:rotate(-5deg) scale(1.03)}
+.num{min-width:0}
+.num strong{display:block;font-family:var(--f-display);font-size:2.4rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.num span{font-size:.78rem;color:var(--head-muted);letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"logo" "text" "numbers";grid-template-rows:auto;row-gap:1.6rem}.logo-wrap{justify-self:start;width:116px;margin:11px 0 0 11px}.numbers{justify-content:flex-start}}
+
+/* Barra de control */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:.6rem;padding-block:.75rem;align-items:center}
+.search{position:relative;min-width:0}
+.search input{width:100%;font:inherit;padding:.62rem .8rem .62rem 2.4rem;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.search svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+select{font:inherit;padding:.6rem .7rem;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:.55rem .75rem;cursor:pointer;color:var(--muted);display:flex;align-items:center}
+.seg button[aria-pressed="true"]{background:var(--river);color:var(--river-ink)}
+.seg svg{width:18px;height:18px}
+.dice{border:1.5px solid var(--line);background:var(--jarilla);color:var(--jarilla-ink);border-radius:10px;padding:.6rem .9rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.dice:hover{filter:brightness(1.05)}
+@media(max-width:900px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search{grid-column:1/-1}.controls .seg{justify-self:start}}
+
+.chips{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.75rem;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.32rem .8rem;cursor:pointer;font-size:.88rem;display:flex;gap:.45rem;align-items:center}
+.chip i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8rem}
+.chip[aria-pressed="true"]{background:var(--river);border-color:var(--river);color:var(--river-ink)}
+.chip[aria-pressed="true"] i{color:inherit;opacity:.85}
+
+.meta{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:1rem .6rem;color:var(--muted);font-size:.9rem}
+.meta button{background:none;border:0;color:var(--river);text-decoration:underline;cursor:pointer;padding:0}
+
+/* Fichas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem;padding-bottom:3rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.7rem;min-width:0;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-2px);border-color:var(--river)}
+.card h3{font-size:1.15rem;font-weight:700;line-height:1.15}
+.sci{font-style:italic;color:var(--muted);font-size:.88rem}
+.top{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}
+.pill{flex:none;display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:600;padding:.18rem .55rem;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-reg{color:var(--s-reg)}.st-vis{color:var(--s-vis)}.st-veci{color:var(--s-veci)}.st-esp{color:var(--s-esp)}.st-exo{color:var(--s-exo)}.st-ref{color:var(--s-ref)}
+.grp{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.fact{font-size:.9rem;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.size{display:flex;flex-direction:column;gap:.3rem}
+.track{position:relative;height:10px;border-radius:6px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.track .rng{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--river);min-width:6px}
+.track .tk{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--muted);opacity:.45}
+.sizes{display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.sizes b{color:var(--ink);font-weight:600}
+.view{margin-top:auto;border:0;border-radius:10px;background:var(--river);color:var(--river-ink);padding:.6rem .8rem;font-weight:600;cursor:pointer;display:flex;gap:.5rem;align-items:center;justify-content:center}
+.view svg{width:18px;height:18px}
+.view:hover{filter:brightness(1.1)}
+
+.grid.list{grid-template-columns:minmax(0,1fr)}
+.grid.list .card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:1rem}
+.grid.list .view{margin:0}
+.grid.list .fact{-webkit-line-clamp:2}
+.grid.list .top{flex-direction:column}
+@media(max-width:760px){.grid.list .card{grid-template-columns:minmax(0,1fr)}}
+
+.empty{grid-column:1/-1;text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty h3{color:var(--ink);margin-bottom:.4rem}
+
+/* Panel de ficha */
+.scrim{position:fixed;inset:0;background:rgba(5,15,13,.55);z-index:40;display:none}
+.scrim.on{display:block}
+.panel{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;box-shadow:-12px 0 40px rgba(0,0,0,.3);transform:translateX(102%);transition:transform .25s ease;padding-bottom:env(safe-area-inset-bottom,0px)}
+.panel.on{transform:none}
+.pclose{position:sticky;top:0;float:right;margin:calc(env(safe-area-inset-top,0px) + .6rem) .6rem 0 0;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:var(--head-bg);color:var(--head-ink);cursor:pointer;font-size:1.3rem;line-height:1}
+.pbody{padding:0 max(16px,env(safe-area-inset-right,0px)) 2rem max(16px,env(safe-area-inset-left,0px))}
+.photo{margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:calc(env(safe-area-inset-top,0px) + 2.2rem) max(16px,env(safe-area-inset-left,0px)) 1.4rem;background:var(--head-bg);color:var(--head-ink);position:relative;overflow:hidden}
+.photo h2{font-size:clamp(1.7rem,5vw,2.3rem);font-weight:800;line-height:1.05;padding-right:2.6rem}
+.photo .sci{color:var(--head-muted);font-size:1rem;margin-top:.3rem}
+.photo .pill{margin-top:.8rem;background:color-mix(in srgb,var(--head-bg) 70%,#fff 8%)}
+.photo .st-reg{color:#7FE0D5}.photo .st-vis{color:#F0CB59}.photo .st-veci{color:#CDBFB2}.photo .st-esp{color:#B8C8C2}.photo .st-exo{color:#F2998A}.photo .st-ref{color:#A9C0F0}
+.gallery{margin-top:1.1rem;background:color-mix(in srgb,var(--head-bg) 60%,#000 10%);border:1px dashed color-mix(in srgb,var(--head-muted) 60%,transparent);border-radius:12px;padding:1rem}
+.gallery h3{font-size:1rem;margin-bottom:.35rem}
+.gallery p{margin:0 0 .8rem;font-size:.86rem;color:var(--head-muted)}
+.gbtns{display:flex;gap:.5rem;flex-wrap:wrap}
+.gbtns a{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;font-weight:600;font-size:.9rem;padding:.55rem .85rem;border-radius:9px}
+.gbtns a.p{background:var(--jarilla);color:var(--jarilla-ink)}
+.gbtns a.s{border:1.5px solid var(--head-muted);color:var(--head-ink)}
+.gbtns svg{width:16px;height:16px}
+.ph-msg{margin:0 0 .8rem;font-size:.86rem;color:var(--head-muted)}
+.ph-wrap{position:relative;margin-bottom:.9rem}
+.strip{display:flex;gap:.6rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:.3rem}
+.strip figure{flex:0 0 min(78%,260px);min-width:0;margin:0;scroll-snap-align:start;background:var(--head-bg);border-radius:10px;overflow:hidden}
+.strip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;max-width:100%;background:#0b2a28}
+.strip figcaption{padding:.45rem .6rem .55rem;font-size:.74rem;color:var(--head-muted);line-height:1.35}
+.strip figcaption b{display:inline-block;background:var(--jarilla);color:var(--jarilla-ink);border-radius:4px;padding:0 .35rem;margin-bottom:.2rem;font-weight:600}
+.strip figcaption a{color:var(--head-ink)}
+.pnav{display:flex;gap:.4rem;justify-content:flex-end;margin-top:.4rem}
+.pnav button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--head-muted);background:none;color:var(--head-ink);cursor:pointer;font-size:1.1rem;line-height:1}
+.dl{margin:1.2rem 0 0;display:grid;gap:1rem}
+.dl div{min-width:0}
+.dl dt{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dl dd{margin:0}
+.cmp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem;margin-top:1.2rem}
+.cmp h3{font-size:.95rem;margin-bottom:.6rem}
+.cmp .big{font-family:var(--f-display);font-weight:800;font-size:1.6rem;color:var(--river)}
+.rank{position:relative;height:36px;margin-top:.6rem}
+.rank .line{position:absolute;left:0;right:0;top:16px;height:2px;background:var(--line)}
+.rank .dot{position:absolute;top:10px;width:3px;height:14px;background:var(--muted);opacity:.4;border-radius:2px}
+.rank .me{position:absolute;top:4px;width:14px;height:26px;margin-left:-7px;background:var(--jarilla);border-radius:5px;border:2px solid var(--ink)}
+.rank-l{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+.sib{margin-top:1.2rem}
+.sib h3{font-size:.95rem;margin-bottom:.5rem}
+.sib .chips{padding-bottom:0;flex-wrap:wrap;overflow:visible}
+
+.sharebtn{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.2rem;font-weight:600;font-size:.92rem;padding:.6rem 1rem;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer}
+.sharebtn:hover{background:var(--jarilla);color:var(--jarilla-ink);border-color:var(--jarilla)}
+.sharebtn svg{width:18px;height:18px}
+.share-sec{margin-top:.4rem}
+.sharebg{position:fixed;inset:0;z-index:60;background:rgba(5,15,13,.5);display:none}
+.sharebg.on{display:block}
+.sharecard{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);padding:1.1rem;display:none}
+.sharecard.on{display:block;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-47%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.sharecard h3{font-size:1.1rem;padding-right:2.6rem;line-height:1.2}
+.sharecard .sub{margin:.25rem 0 .9rem;color:var(--muted);font-size:.86rem}
+.sx{position:absolute;top:.6rem;right:.6rem;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);cursor:pointer;font-size:1.2rem;line-height:1}
+.nets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.nets a{display:flex;align-items:center;gap:.55rem;min-width:0;text-decoration:none;font-weight:600;font-size:.9rem;padding:.5rem .6rem;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.nets a:hover{border-color:var(--river)}
+.ni{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.72rem;font-weight:800;font-family:var(--f-display)}
+.copyrow{display:flex;gap:.5rem;margin-top:.8rem}
+.copyrow input{flex:1 1 auto;min-width:0;font:inherit;font-size:.85rem;padding:.5rem .6rem;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.copyrow button{flex:none;border:0;border-radius:8px;background:var(--river);color:var(--river-ink);font-weight:600;padding:.5rem .9rem;cursor:pointer}
+.sharemsg{margin:.6rem 0 0;min-height:1.2em;font-size:.82rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:1.6rem 2.4rem;color:var(--muted);font-size:.85rem}
+footer p{margin:.2rem 0;max-width:80ch}
+.foot{display:flex;gap:1rem;align-items:flex-start}
+.flogo{flex:none;width:64px;height:64px;border-radius:50%;margin-top:.15rem}
+body.lock{overflow:hidden}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="hero">
+  <svg class="ridge" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V58l70-22 90 18 110-34 80 26 120-30 90 24 130-36 100 30 110-20 90 18 100-24V90z" fill="#0E5F5B"/><path d="M0 90V70l120-16 100 14 150-24 120 22 130-18 140 20 120-16 120 18 100-12V90z" fill="#145F58" opacity=".6"/></svg>
+  <div class="wrap">
+    <div class="hero-text">
+      <div class="kicker"><span>Catriel · Río Negro · Patagonia norte</span></div>
+      <h1>Observadores de <em>Aves en Libertad</em></h1>
+      <p>Catálogo de las aves que el grupo registra en Catriel y en sus áreas de influencia. Buscá por nombre, filtrá por grupo y abrí cada ficha para ver cómo es, dónde vive y de qué se alimenta.</p>
+      <button class="sharebtn" data-share="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir esta página</button>
+    </div>
+    <div class="logo-wrap"><img id="logo" class="logo" src="data:image/webp;base64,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" width="214" height="214" decoding="async" alt="Logo del grupo Observadores de Aves en Libertad: un carpintero en vuelo dentro de un círculo, con los nombres de Catriel, 25 de Mayo y Puelén"></div>
+    <div class="numbers" id="numbers"></div>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="controls">
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar: nombre, científico, hábitat, comida…" autocomplete="off" aria-label="Buscar aves"></label>
+      <select id="status" aria-label="Estado de registro"></select>
+      <select id="sort" aria-label="Ordenar">
+        <option value="tax">Orden taxonómico</option>
+        <option value="az">Nombre A–Z</option>
+        <option value="big">Más grandes primero</option>
+        <option value="small">Más chicas primero</option>
+        <option value="heavy">Más pesadas primero</option>
+      </select>
+      <div class="seg" role="group" aria-label="Vista">
+        <button id="vGrid" aria-pressed="true" aria-label="Vista de fichas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+        <button id="vList" aria-pressed="false" aria-label="Vista de lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      </div>
+      <button class="dice" id="dice">Ave al azar</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Grupos de aves"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="meta"><span id="count" aria-live="polite"></span><button id="reset" hidden>Limpiar filtros</button></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer><div class="wrap foot"><img class="flogo" data-logo width="64" height="64" alt=""><div>
+  <p>Fuente de los datos: Catálogo Taxonómico y Ecológico de Aves Regionales, Grupo de Observadores de Aves en Libertad de Catriel, 25 de Mayo y Puelén. Las barras de tamaño usan una escala comprimida para poder comparar un picaflor con un ñandú.</p>
+  <p>Las fotos se abren en Argentinat (la red argentina de iNaturalist) con la búsqueda centrada en Catriel y un radio de 150 km. Cada foto pertenece a su autor.</p>
+</div></div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pname" tabindex="-1"></aside>
+<div class="sharebg" id="sharebg"></div>
+<div class="sharecard" id="sharecard" role="dialog" aria-modal="true" aria-labelledby="sharetitle"></div>
+
+<script>
+(function(){
+var GROUPS=[
+ {k:"cath",n:"Jotes",o:"Cathartiformes · Cathartidae"},
+ {k:"acci",n:"Águilas y gavilanes",o:"Accipitriformes · Accipitridae"},
+ {k:"falc",n:"Halcones y caranchos",o:"Falconiformes · Falconidae"},
+ {k:"stri",n:"Lechuzas y búhos",o:"Strigiformes · Tytonidae y Strigidae"},
+ {k:"rhei",n:"Ñandúes",o:"Rheiformes · Rheidae"},
+ {k:"tina",n:"Inambúes y martinetas",o:"Tinamiformes y Galliformes · Tinamidae y Odontophoridae"},
+ {k:"thin",n:"Agachonas",o:"Charadriiformes · Thinocoridae"},
+ {k:"colu",n:"Palomas y torcazas",o:"Columbiformes · Columbidae"},
+ {k:"cucu",n:"Cuclillos y pirinchos",o:"Cuculiformes · Cuculidae"},
+ {k:"psit",n:"Loros y cotorras",o:"Psittaciformes · Psittacidae"},
+ {k:"capr",n:"Atajacaminos",o:"Caprimulgiformes · Caprimulgidae"},
+ {k:"apod",n:"Picaflores y vencejos",o:"Apodiformes · Trochilidae y Apodidae"},
+ {k:"alce",n:"Martín pescador",o:"Coraciiformes · Alcedinidae"},
+ {k:"pici",n:"Carpinteros",o:"Piciformes · Picidae"}
+];
+var STATUS={
+ reg:"Registrada en la zona", vis:"Visitante estacional", veci:"Registro en localidad vecina",
+ esp:"Esperada o probable", exo:"Exótica introducida", ref:"Cordillera o referencial"
+};
+var B=[
+{n:"Jote cabeza negra",s:"Coragyps atratus",g:"cath",r:"reg",d:"Plumaje negro, cabeza desnuda grisácea y arrugada; alas anchas con puntas plateadas en vuelo.",h:"Residente permanente en Catriel; campos abiertos, basurales y rutas.",a:"Carroñero estricto.",e:"Limpiador sanitario; elimina materia en descomposición y frena focos infecciosos.",l:[56,68],w:[1600,2200]},
+{n:"Jote cabeza colorada",s:"Cathartes aura",g:"cath",r:"vis",d:"Cabeza desnuda rojiza, plumaje pardo negruzco y alas largas en forma de «V» al planear.",h:"Visitante en Catriel de septiembre a mayo; estepa y zonas abiertas.",a:"Carroñero (localiza cadáveres mediante el olfato).",e:"Limpiador de carroña fresca; detecta restos antes que otras aves.",l:[64,81],w:[850,2000]},
+{n:"Águila mora",s:"Geranoaetus melanoleucus",g:"acci",r:"reg",d:"Gran porte, dorso gris pizarra, pecho oscuro y vientre blanco; cola muy corta en vuelo.",h:"Zona de bardas y roquedales con corrientes térmicas.",a:"Liebres, roedores grandes, aves y reptiles.",e:"Depredador tope; regula poblaciones de mamíferos medianos.",l:[60,76],w:[1700,3200]},
+{n:"Aguilucho ñanco",s:"Geranoaetus polyosoma",g:"acci",r:"reg",d:"Gran polimorfismo; adultos con dorso gris (macho) o rufo (hembra) y cola blanca con banda negra terminal.",h:"Zona Ceferino y arbustales abiertos.",a:"Roedores (cuises, ratones), aves e insectos grandes.",e:"Controlador biológico clave de roedores silvestres.",l:[45,55],w:[800,1100]},
+{n:"Gavilán mixto",s:"Parabuteo unicinctus",g:"acci",r:"reg",d:"Plumaje pardo oscuro con hombros y muslos rufos; rabadilla y punta de cola blancas.",h:"Zona urbana, arboledas y bordes de monte.",a:"Aves (palomas, cotorras), roedores y reptiles.",e:"Regulador de aves urbanas y roedores; caza de forma cooperativa.",l:[46,59],w:[700,1200]},
+{n:"Águila coronada",s:"Buteogallus coronatus",g:"acci",r:"veci",d:"Gris ceniciento uniforme, copete nucal prominente y pico robusto; especie amenazada.",h:"Registro de ejemplar juvenil en Puelén; monte abierto.",a:"Peludos, piches, serpientes, roedores y carroña.",e:"Depredador especialista de fauna mediana del monte árido.",l:[73,79],w:[2500,3000]},
+{n:"Gavilán planeador",s:"Circus buffoni",g:"acci",r:"veci",d:"Alas muy largas y estrechas, cola larga barrada y disco facial tipo lechuza; planea bajo en «V».",h:"Colonia Ovejero, humedales, pastizales y mallines.",a:"Roedores, aves acuáticas, anfibios y reptiles.",e:"Controlador de fauna asociada a ambientes húmedos y cultivos.",l:[46,58],w:[400,650]},
+{n:"Gavilán ceniciento",s:"Circus cinereus",g:"acci",r:"reg",d:"Macho gris azulado con vientre barrado de rufo; hembra parda estriada; rabadilla blanca visible.",h:"Pastizales, estepas arbustivas y áreas rurales bajas.",a:"Pequeños roedores, paseriformes e insectos.",e:"Controlador de micromamíferos y aves granívoras en campos abiertos.",l:[39,48],w:[300,500]},
+{n:"Taguató común",s:"Rupornis magnirostris",g:"acci",r:"esp",d:"Dorso pardo grisáceo, pecho estriado y vientre barrado de canela; iris amarillo intenso.",h:"Sin registro confirmado aún (esperado en arboledas ribereñas).",a:"Insectos grandes, lagartijas, anfibios y roedores chicos.",e:"Depredador generalista de bordes de bosque y ambientes ribereños.",l:[33,41],w:[250,350]},
+{n:"Milano blanco",s:"Elanus leucurus",g:"acci",r:"reg",d:"Cuerpo blanco con hombros negros; suele suspenderse en el aire aleteando («halconeo»).",h:"Campos abiertos, bordes de ruta y áreas periurbanas.",a:"Casi exclusivamente pequeños roedores.",e:"Controlador especializado de ratones de campo.",l:[35,43],w:[250,380]},
+{n:"Halcón peregrino",s:"Falco peregrinus",g:"falc",r:"reg",d:"Capuchón y bigote negro ancho, dorso gris azulado, pecho barrado y alas puntiagudas.",h:"Bardas, acantilados y espacios abiertos con buena visibilidad.",a:"Aves capturadas en pleno vuelo (palomas, chorlos, patos).",e:"Regulador de poblaciones de aves medianas; mantiene la sanidad de bandadas.",l:[38,50],w:[550,1300]},
+{n:"Halcón plomizo",s:"Falco femoralis",g:"falc",r:"reg",d:"Dorso gris plomizo, pecho crema con banda abdominal negra y ceja blanca larga.",h:"Estepa arbustiva, monte abierto y bordes de caminos.",a:"Aves pequeñas, insectos voladores y murciélagos.",e:"Controlador de insectos grandes y aves de estepa.",l:[35,45],w:[250,460]},
+{n:"Halconcito gris",s:"Spiziapteryx circumcincta",g:"falc",r:"reg",d:"Pequeño, dorso pardo grisáceo, ceja blanca, rabadilla blanca y cola negra con puntas blancas.",h:"Monte de jarilla y algarrobo (endémico austral).",a:"Insectos grandes (langostas, escarabajos), lagartijas y aves chicas.",e:"Controlador de insectos fitófagos del monte nativo.",l:[28,31],w:[150,250]},
+{n:"Halconcito colorado",s:"Falco sparverius",g:"falc",r:"reg",d:"Dos líneas verticales negras faciales; macho con alas gris azuladas y dorso rufo.",h:"Zonas rurales, postes de alambrado, parques y áreas urbanas.",a:"Langostas, roedores pequeños y lagartijas.",e:"Principal controlador de insectos y roedores en zonas agrícolas.",l:[23,27],w:[100,140]},
+{n:"Carancho",s:"Caracara plancus",g:"falc",r:"reg",d:"Cara desnuda rojiza/anaranjada, boina negra, patas largas amarillas y manchas blancas alares.",h:"Omnipresente en estepa, rutas, basurales y zonas urbanas.",a:"Oportunista: carroña, insectos, pichones, reptiles y roedores.",e:"Limpiador facultativo y regulador generalista de fauna oportunista.",l:[55,65],w:[1100,1600]},
+{n:"Chimango",s:"Daptrius chimango",g:"falc",r:"reg",d:"Plumaje pardo ocráceo uniforme con parche claro en las alas visible en vuelo.",h:"Muy abundante en campos, plazas, cultivos y caminos.",a:"Insectos, gusanos, carroña, pequeños vertebrados y restos.",e:"Controlador de plagas agrícolas (isocas, tucuras) y limpiador menor.",l:[37,40],w:[280,320]},
+{n:"Lechuza de campanario",s:"Tyto furcata",g:"stri",r:"reg",d:"Disco facial blanco en forma de corazón, ojos negros y plumaje dorsal dorado moteado. Familia Tytonidae.",h:"Construcciones abandonadas, galpones, árboles huecos y bardas.",a:"Casi exclusivamente roedores (lauchas y ratas).",e:"Principal controlador nocturno de roedores en ambientes rurales y periurbanos.",l:[34,40],w:[400,550]},
+{n:"Lechucita de las vizcacheras",s:"Athene cunicularia",g:"stri",r:"reg",d:"Patas largas, cejas blancas, ojos amarillos y hábitos diurnos/crepusculares; habita cuevas.",h:"Estepa abierta, bordes de caminos, baldíos y pastizales.",a:"Insectos (escarabajos, langostas), roedores y lagartijas.",e:"Controlador diurno y nocturno de insectos y pequeños roedores del suelo.",l:[21,25],w:[150,220]},
+{n:"Caburé grande",s:"Glaucidium nana",g:"stri",r:"reg",d:"Muy pequeño, cabeza redonda sin «orejas», ojos amarillos y falsos ojos en la nuca.",h:"Monte denso, arboledas ribereñas y parques arbolados.",a:"Aves pequeñas, insectos grandes y micromamíferos.",e:"Depredador diurno/crepuscular de aves chicas e insectos del estrato arbóreo.",l:[17,21],w:[60,90]},
+{n:"Alicucú común",s:"Megascops choliba",g:"stri",r:"reg",d:"Pequeño, con penachos auriculares cortos, ojos amarillos y plumaje críptico estriado.",h:"Montes ribereños (río Colorado), chacras y arboledas.",a:"Insectos nocturnos (polillas, cascarudos) y pequeños roedores.",e:"Controlador nocturno de insectos en bosques en galería y frutales.",l:[21,24],w:[100,160]},
+{n:"Lechuzón orejudo",s:"Asio clamator",g:"stri",r:"reg",d:"Penachos auriculares muy largos y oscuros, disco facial blanco bordeado de negro y ojos castaños.",h:"Pastizales altos, bordes de monte y zonas rurales arboladas.",a:"Roedores medianos, aves nocturnas y reptiles.",e:"Regulador nocturno de roedores en interfases de pastizal y arboleda.",l:[33,38],w:[350,500]},
+{n:"Tucúquere / Ñacurutú",s:"Bubo magellanicus",g:"stri",r:"reg",d:"Gran porte, penachos auriculares separados, ojos amarillo-anaranjados y garganta blanca.",h:"Bardas rocosas, cañadones y montes altos.",a:"Liebres, roedores, aves nocturnas, culebras y escorpiones.",e:"Depredador nocturno tope de la estepa y las bardas patagónicas.",l:[45,50],w:[800,1200]},
+{n:"Lechuzón de campo",s:"Asio flammeus",g:"stri",r:"reg",d:"Ojos amarillos enmarcados en negro, penachos auriculares diminutos y vuelo errático bajo.",h:"Pastizales abiertos, bajos inundables y cultivos.",a:"Roedores de campo (cricétidos) y aves pequeñas.",e:"Controlador especializado de roedores en pastizales abiertos.",l:[34,42],w:[250,450]},
+{n:"Lechuza bataraz austral",s:"Strix rufipes",g:"stri",r:"ref",d:"Cabeza redonda sin penachos, ojos oscuros y plumaje pardo rojizo finamente barrado.",h:"Bosques patagónicos densos (registro referencial en el listado).",a:"Roedores silvestres (colilargos), marsupiales chicos e insectos.",e:"Depredador nocturno especialista de ambientes boscosos cerrados.",l:[36,38],w:[320,400]},
+{n:"Ñandú común",s:"Rhea americana",g:"rhei",r:"ref",d:"Gran ave corredora, plumaje gris parduzco, cuello largo y 3 dedos por pata.",h:"Pastizales y llanuras (al norte de su distribución patagónica).",a:"Omnívoro: brotes, semillas, frutos, insectos y pequeños vertebrados.",e:"Dispersor de semillas a larga distancia y regulador de insectos.",l:[125,140],w:[20000,27000]},
+{n:"Choique / Ñandú petiso",s:"Rhea pennata",g:"rhei",r:"reg",d:"Menor tamaño que R. americana, plumaje pardo con motas blancas en el dorso y tarsos emplumados.",h:"Estepa patagónica y monte abierto alrededor de Catriel.",a:"Herbívoro/omnívoro: hojas, frutos de arbustos nativos e insectos.",e:"Dispersor clave de flora nativa del monte (alpataco, piquillín).",l:[90,100],w:[15000,25000]},
+{n:"Suri / Choique cordillerano",s:"Rhea tarapacensis",g:"rhei",r:"ref",d:"Similar al choique pero de coloración grisácea más clara y escamas tarsales distintas.",h:"Estepas altoandinas y puna del noroeste (taxón de comparación).",a:"Pastos duros, hierbas altoandinas e insectos.",e:"Dispersor de semillas y pastoreador en ecosistemas áridos de altura.",l:[90,100],w:[15000,22000]},
+{n:"Inambú montaraz",s:"Nothoprocta cinerascens",g:"tina",r:"reg",d:"Robusto, dorso grisáceo con estrías blancas y negras, pico largo y levemente curvo. Familia Tinamidae.",h:"Monte arbustivo denso y algarrobales.",a:"Semillas, frutos caídos, brotes e insectos.",e:"Dispersor de semillas del estrato bajo y eslabón base trófico.",l:[30,33],w:[450,550]},
+{n:"Inambú pálido",s:"Nothura darwinii",g:"tina",r:"reg",d:"Pequeño, coloración ocrácea pálida con fino barrado dorsal; muy críptico en el suelo. Familia Tinamidae.",h:"Estepa arbustiva baja, pastizales y bordes de caminos.",a:"Semillas de gramíneas, hierbas e insectos pequeños.",e:"Consumidor de semillas e insectos; presa base de rapaces y zorros.",l:[25,27],w:[200,260]},
+{n:"Inambú campestre",s:"Nothura maculosa",g:"tina",r:"reg",d:"Similar al inambú pálido pero más oscuro y contrastado en el pecho y dorso. Familia Tinamidae.",h:"Pastizales húmedos y zonas agrícolas.",a:"Semillas, brotes verdes, escarabajos y hormigas.",e:"Controlador de insectos del suelo y presa de depredadores.",l:[24,27],w:[220,300]},
+{n:"Martineta copetona",s:"Eudromia elegans",g:"tina",r:"reg",d:"Copete largo y fino curvado hacia adelante, plumaje pardo punteado de blanco y dos líneas faciales blancas. Familia Tinamidae.",h:"Muy común en monte y estepa de Catriel; anda en bandadas.",a:"Hojas tiernas, frutos de arbustos nativos, semillas e insectos.",e:"Dispersor de semillas del monte y presa clave para águilas y zorros.",l:[37,41],w:[550,800]},
+{n:"Codorniz de California",s:"Callipepla californica",g:"tina",r:"exo",d:"Especie introducida; copete negro curvado hacia adelante en lágrima y vientre escamado. Familia Odontophoridae.",h:"Chacras, cortinas forestales, río Colorado y áreas periurbanas.",a:"Semillas, brotes, frutos y pequeños invertebrados.",e:"Compite por alimento con inambúes nativos y sirve de presa a rapaces.",l:[24,27],w:[150,200]},
+{n:"Agachona grande",s:"Attagis gayi",g:"thin",r:"ref",d:"Gran tamaño para la familia, dorso pardo rufo vermiculado y pecho ocráceo; vuelo rápido y errático.",h:"Alta montaña y vegas andinas (distribución cordillerana).",a:"Brotes, hojas, yemas y semillas de vegetación de altura.",e:"Herbívoro de alta montaña y dispersor local de semillas.",l:[27,30],w:[300,400]},
+{n:"Agachona patagónica",s:"Attagis malouinus",g:"thin",r:"ref",d:"Dorso pardo moteado/estriado, pecho anteado con fino barrado y cola corta; muy críptica en pedreros.",h:"Mesetas y estepas patagónicas australes y cordilleranas.",a:"Brotes, hojas tiernas, líquenes y semillas.",e:"Regulador de vegetación rastrera y presa de rapaces de estepa/sierra.",l:[26,28],w:[250,350]},
+{n:"Agachona de collar",s:"Thinocorus orbignyianus",g:"thin",r:"reg",d:"Garganta blanca con collar pectoral negro marcado; macho con cara gris y pecho ceniciento.",h:"Estepas áridas, laderas pedregosas y zonas abiertas.",a:"Brotes, hojas, semillas y pequeños artrópodos.",e:"Consumidor de brotes y semillas en suelos áridos.",l:[21,23],w:[100,130]},
+{n:"Agachona chica",s:"Thinocorus rumicivorus",g:"thin",r:"reg",d:"Pequeña, con banda negra en «V» invertida o faja pectoral oscura y alas largas al volar.",h:"Estepas, pastizales abiertos y bordes de caminos regionales.",a:"Brotes tiernos, semillas, yemas y algunos insectos.",e:"Herbívoro de estepa; aporte trófico para rapaces y zorros.",l:[16,19],w:[50,70]},
+{n:"Paloma araucana",s:"Patagioenas araucana",g:"colu",r:"ref",d:"Cabeza y pecho vinosos/castaños, faja nucal blanca y cola con banda terminal clara; porte robusto.",h:"Bosques andino-patagónicos y arboledas de transición.",a:"Semillas, frutos silvestres, brotes y bayas.",e:"Dispersor de semillas de especies arbóreas y arbustivas.",l:[36,40],w:[300,400]},
+{n:"Paloma picazuró",s:"Patagioenas picazuro",g:"colu",r:"reg",d:"Grande, gris vinoso con escamado blanco y negro en cuello dorsal y faja blanca alar en vuelo.",h:"Montes, arboledas, chacras y bordes de ríos.",a:"Granívora/frugívora: semillas de cultivos, yuyos y frutos.",e:"Dispersor de semillas y presa de rapaces medianas.",l:[36,40],w:[350,450]},
+{n:"Paloma manchada",s:"Patagioenas maculosa",g:"colu",r:"reg",d:"Gris pardusca con abundantes motas blancas redondeadas en las cubiertas alares.",h:"Campos abiertos, montes, áreas rurales y poblados.",a:"Semillas, granos y brotes herbáceos.",e:"Granívoro de zonas abiertas; presa habitual de halcones y gavilanes.",l:[32,35],w:[250,320]},
+{n:"Paloma doméstica",s:"Columba livia",g:"colu",r:"exo",d:"Plumaje variable (típicamente gris azulado con doble banda negra alar e iridiscencia en cuello).",h:"Zonas urbanas, construcciones, plazas y establecimientos rurales.",a:"Granívora y oportunista: semillas, granos y restos urbanos.",e:"Sinantrópica; alimento frecuente de rapaces urbanas.",l:[33,33],w:[260,380]},
+{n:"Torcaza",s:"Zenaida auriculata",g:"colu",r:"reg",d:"Pardo grisácea con tintes rosados, manchas negras alares y mancha oscura detrás del ojo.",h:"Muy abundante en monte, estepa, chacras y arboledas de la zona.",a:"Principalmente semillas y granos caídos.",e:"Granívoro clave y presa base de numerosas aves rapaces.",l:[26,26],w:[110,150]},
+{n:"Torcaza ala blanca",s:"Zenaida meloda",g:"colu",r:"reg",d:"Similar a la torcaza pero con banda blanca conspicua en el ala y anillo periocular celeste.",h:"Valles, arboledas y zonas con presencia arbórea/arbustiva.",a:"Semillas, frutos pequeños y brotes.",e:"Granívoro y dispersor menor de semillas.",l:[28,28],w:[130,170]},
+{n:"Torcacita picuí",s:"Columbina picui",g:"colu",r:"reg",d:"Muy pequeña, gris pardusca con barra azulada/negra alar y cola blanca con bordes oscuros.",h:"Caminos, patios, monte abierto y bordes de cultivos.",a:"Semillas diminutas recolectadas en el suelo.",e:"Granívoro de suelo y presa de aves rapaces pequeñas.",l:[18,18],w:[40,50]},
+{n:"Torcacita colorada",s:"Columbina talpacoti",g:"colu",r:"reg",d:"Pequeña y compacta; macho con dorso castaño rojizo intenso y cabeza grisácea.",h:"Arboledas, montes y bordes de cursos de agua.",a:"Semillas pequeñas y brotes herbáceos.",e:"Granívoro de estrato bajo y sotobosque.",l:[17,17],w:[40,50]},
+{n:"Cuclillo canela",s:"Coccyzus melacoryphus",g:"cucu",r:"veci",d:"Dorso pardo grisáceo, vientre acanelado/anteado, antifaz oscuro y cola graduada con puntas claras.",h:"Montes ribereños y arboledas; visto en Rincón de los Sauces.",a:"Orugas (incluidas peludas), insectos grandes y arañas.",e:"Controlador de orugas e insectos del follaje arbóreo.",l:[28,28],w:[50,60]},
+{n:"Cuclillo chico",s:"Coccyzus cinereus",g:"cucu",r:"veci",d:"Pequeño y esbelto, dorso grisáceo, vientre blanquecino/anteado y cola larga con puntas blancas.",h:"Arbustales, montes secos y bordes; visto en Puelén.",a:"Insectos, orugas y pequeños artrópodos.",e:"Regulador de insectos en arbustos y monte bajo.",l:[23,25],w:[40,50]},
+{n:"Pirincho",s:"Guira guira",g:"cucu",r:"reg",d:"Copete eréctil despeinado, dorso estriado pardo/blanco y cola muy larga con punta blanca; gregario.",h:"Muy común en Catriel: campos, alambrados, plazas y rutas.",a:"Insectos grandes, lagartijas, anfibios, pichones y semillas.",e:"Controlador generalista de insectos del suelo y pequeños vertebrados.",l:[34,38],w:[130,160]},
+{n:"Crespín",s:"Tapera naevia",g:"cucu",r:"veci",d:"Copete estriado pardo/castaño, ceja clara y cola escalonada; conocido por su silbido melancólico.",h:"Arbustales y bordes de monte; escuchado en dpto. Utracán (La Pampa).",a:"Insectos grandes (grillos, langostas, escarabajos) y orugas; parásito de cría.",e:"Regulador de insectos y dinámica poblacional de hospedadores.",l:[27,27],w:[40,50]},
+{n:"Loro barranquero",s:"Cyanoliseus patagonus",g:"psit",r:"reg",d:"Verde oliva con parche rojo/anaranjado abdominal y cola larga aguda; nidifica en barrancas.",h:"Registrado en Catriel; barrancas, estepa y monte.",a:"Semillas, frutos de arbustos nativos, brotes y cultivos.",e:"Dispersor de semillas y modificador de barrancas por excavación.",l:[42,46],w:[250,320]},
+{n:"Cotorra",s:"Myiopsitta monachus",g:"psit",r:"reg",d:"Verde con frente y pecho grisáceos; construye grandes nidos comunitarios de ramitas.",h:"Registrada en Catriel; arboledas, zonas urbanas y rurales.",a:"Semillas, yemas, flores, frutos y brotes.",e:"Dispersor de semillas y constructor de nidos usados por otras especies.",l:[27,30],w:[100,140]},
+{n:"Cachaña",s:"Enicognathus ferrugineus",g:"psit",r:"ref",d:"Verde con frente rojiza y mancha rojiza/bordó abdominal; pico adaptado a piñones y semillas.",h:"Bosques cordilleranos (área de cordillera).",a:"Semillas de araucaria y lenga/ñire, frutos y brotes.",e:"Dispersor clave de semillas en bosques andino-patagónicos.",l:[34,38],w:[130,160]},
+{n:"Choroy",s:"Enicognathus leptorhynchus",g:"psit",r:"ref",d:"Verde con frente rojiza, sin mancha abdominal roja y pico superior marcadamente alargado.",h:"Bosques templados de cordillera (área de cordillera).",a:"Semillas, raíces, bulbos y frutos forestales.",e:"Dispersor de semillas y remoción superficial de hojarasca y suelo.",l:[38,41],w:[160,200]},
+{n:"Calacante cabeza azul",s:"Thectocercus acuticaudatus",g:"psit",r:"veci",d:"Verde con capuchón azulado en la cabeza, anillo ocular blanco y cola larga graduada.",h:"Bosques y montes secos; registrado en La Reforma (La Pampa).",a:"Frutos, semillas, bayas y flores.",e:"Dispersor de semillas del monte y bosque semiárido.",l:[37,37],w:[140,190]},
+{n:"Atajacaminos ñañarca",s:"Systellura longirostris",g:"capr",r:"reg",d:"Plumaje críptico pardo/grisáceo con collar nucal leonado y manchas blancas alares en vuelo.",h:"Estepa, monte, bordes de caminos y áreas abiertas en la zona.",a:"Insectos voladores nocturnos (polillas, escarabajos, mosquitos).",e:"Controlador nocturno de insectos voladores y polillas.",l:[21,24],w:[40,60]},
+{n:"Atajacaminos tijera",s:"Hydropsalis torquata",g:"capr",r:"reg",d:"Cola muy larga y ahorquillada (especialmente en machos), dorso pardo moteado y collar leonado.",h:"Campos abiertos, bordes de monte y pastizales de la región.",a:"Insectos voladores capturados al vuelo al atardecer y de noche.",e:"Regulador nocturno de insectos alados.",l:[24,28],w:[50,70]},
+{n:"Picaflor verde",s:"Chlorostilbon lucidus",g:"apod",r:"reg",d:"Verde esmeralda brillante; macho con pico rojo de punta negra y garganta verde/azulada. Familia Trochilidae.",h:"Jardines, arboledas, parques y bordes de monte en la zona.",a:"Néctar de flores y pequeños insectos y arañas.",e:"Polinizador de flora nativa y ornamental; regulador de microinvertebrados.",l:[8,10.5],w:[3,4]},
+{n:"Picaflor rubí",s:"Sephanoides sephaniodes",g:"apod",r:"vis",d:"Verde con corona rojo anaranjada iridiscente en el macho; migra en invierno desde la cordillera. Familia Trochilidae.",h:"Bosques, arboledas y jardines; visitante invernal en la región.",a:"Néctar (incluye flores invernales como quintral) e insectos.",e:"Polinizador clave (incluso en invierno) y consumidor de insectos chicos.",l:[10,11],w:[5,6]},
+{n:"Picaflor garganta blanca",s:"Leucochloris albicollis",g:"apod",r:"esp",d:"Verde brillante dorsalmente con garganta y vientre blancos y cola azulada con punta blanca. Familia Trochilidae.",h:"Arboledas y bordes; posible migrante ocasional desde el noreste.",a:"Néctar de flores y pequeños artrópodos.",e:"Polinizador de flores tubulares y arbustos floridos.",l:[10,11.5],w:[4,5]},
+{n:"Vencejo blanco",s:"Aeronautes andecolus",g:"apod",r:"veci",d:"Alas largas en ballesta, dorso oscuro, rabadilla y partes inferiores blancas; vuelo rápido continuo. Familia Apodidae.",h:"Cielos abiertos, bardas y zonas cercanas a la región.",a:"Insectos aéreos capturados en pleno vuelo.",e:"Controlador aéreo de insectos voladores diurnos y crepusculares.",l:[13,14],w:[16,20]},
+{n:"Martín pescador grande",s:"Megaceryle torquata",g:"alce",r:"esp",d:"Copete prominente, dorso gris azulado, collar blanco y vientre castaño rojizo (hembra con faja gris azulada).",h:"Ríos, canales y lagunas; probable en zonas cercanas (río Colorado).",a:"Peces, crustáceos y anfibios acuáticos.",e:"Depredador acuático e indicador de calidad de cuerpos de agua.",l:[36,41],w:[280,350]},
+{n:"Carpintero real",s:"Colaptes melanochloros",g:"pici",r:"reg",d:"Dorso barrado de negro y verde amarillento, pecho amarillento moteado, nuca roja y bigotera roja en macho.",h:"Arboledas, montes, chacras y bordes de ríos en Catriel y cercanías.",a:"Insectos xilófagos, larvas, hormigas y frutos blandos.",e:"Controlador de insectos de la madera y excavador de huecos de nidificación.",l:[23,26],w:[110,150]},
+{n:"Carpintero bataraz chico",s:"Dryobates mixtus",g:"pici",r:"reg",d:"Pequeño, plumaje bataraz (negro y blanco barrado/manchado en dorso y alas) y nuca roja en el macho. También figura como Veniliornis mixtus.",h:"Arbustales de monte, jarillales y arboledas en Catriel y alrededores.",a:"Insectos, larvas de escarabajos y hormigas en cortezas y ramas.",e:"Regulador de artrópodos arborícolas del monte y arbustales nativos.",l:[15,15],w:[30,40]},
+{n:"Carpintero campestre",s:"Colaptes campestroides",g:"pici",r:"reg",d:"Cara, cuello y pecho superior amarillentos, corona y nuca negras, dorso barrado y bigotera roja/negra en macho.",h:"Campos abiertos, pastizales, bordes de caminos y áreas rurales.",a:"Terrícola: hormigas, termitas, larvas e insectos del suelo.",e:"Controlador de hormigas y artrópodos del suelo en pastizales abiertos.",l:[28,32],w:[150,220]}
+];
+
+/* utilidades */
+var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(t){return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+function slug(s){return s.toLowerCase().replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"")}
+function num(n){return String(n).replace(".",",")}
+function range(a,u){return a[0]===a[1]?num(a[0])+" "+u:num(a[0])+"–"+num(a[1])+" "+u}
+function weight(w){
+  var lo=w[0],hi=w[1];
+  if(hi>=1000){var f=function(x){return num(+(x/1000).toFixed(2))};return lo===hi?f(lo)+" kg":f(lo)+"–"+f(hi)+" kg"}
+  return lo===hi?lo+" g":lo+"–"+hi+" g";
+}
+var GMAP={};GROUPS.forEach(function(g){GMAP[g.k]=g});
+B.forEach(function(b,i){b.i=i;b.id=slug(b.s);b.mid=(b.l[0]+b.l[1])/2;b.hay=norm([b.n,b.s,b.d,b.h,b.a,b.e,GMAP[b.g].n,STATUS[b.r]].join(" "))});
+var SCALE=140;
+function pos(x){return Math.sqrt(Math.min(x,SCALE)/SCALE)*100}
+var TICKS=[10,30,60,100];
+
+/* cabecera: números */
+(function(){
+  var fams=0,ord={};GROUPS.forEach(function(g){ord[g.o.split(" · ")[0]]=1});
+  var zona=B.filter(function(b){return b.r==="reg"}).length;
+  $("numbers").innerHTML=[[B.length,"especies"],[GROUPS.length,"grupos"],[zona,"registradas en la zona"]].map(function(p){return '<div class="num"><strong>'+p[0]+'</strong><span>'+p[1]+'</span></div>'}).join("");
+})();
+
+/* compartir: la dirección se toma de donde esté alojada la página */
+var SITE_ARTIFACT="https://claude.ai/artifact/YFtXrU6ExTpyPRWuspmbyK";
+function getSite(){
+  /* Dentro del visor de Claude se comparte el artefacto; en cualquier otro alojamiento (GitHub Pages, dominio propio) se comparte la dirección de la propia página. */
+  if(window.claude)return SITE_ARTIFACT;
+  try{
+    var u=location.origin+location.pathname.replace(/index\.html$/,"");
+    if(/^https?:\/\//.test(u))return u;
+  }catch(e){}
+  return SITE_ARTIFACT;
+}
+var SHAREICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+var shareOpen=false,shareFrom=null;
+function openShare(o,trigger){
+  var u=encodeURIComponent(o.url),t=encodeURIComponent(o.text);
+  var nets=[
+   ["WhatsApp","W","#128C7E","https://wa.me/?text="+t+"%20"+u],
+   ["Facebook","f","#1877F2","https://www.facebook.com/sharer/sharer.php?u="+u],
+   ["Instagram","IG","#C13584","https://www.instagram.com/",true],
+   ["X","X","#000000","https://twitter.com/intent/tweet?text="+t+"&url="+u],
+   ["Telegram","T","#1C86B8","https://t.me/share/url?url="+u+"&text="+t],
+   ["LinkedIn","in","#0A66C2","https://www.linkedin.com/sharing/share-offsite/?url="+u],
+   ["Reddit","R","#D93A00","https://www.reddit.com/submit?url="+u+"&title="+t]
+  ];
+  $("sharecard").innerHTML='<button class="sx" id="sx" aria-label="Cerrar">×</button><h3 id="sharetitle">'+esc(o.title)+'</h3><p class="sub">'+esc(o.sub)+'</p><div class="nets">'+
+    nets.map(function(n){return '<a href="'+n[3]+'" target="_blank" rel="noopener"'+(n[4]?' data-ig="1"':'')+'><span class="ni" style="background:'+n[2]+'" aria-hidden="true">'+n[1]+'</span>'+n[0]+'</a>'}).join("")+
+    '</div><div class="copyrow"><input id="shareurl" readonly value="'+esc(o.url)+'" aria-label="Enlace"><button type="button" id="sharecopy">Copiar</button></div><p class="sharemsg" id="sharemsg" aria-live="polite"></p>';
+  $("sharebg").classList.add("on");$("sharecard").classList.add("on");
+  shareOpen=true;shareFrom=trigger||null;
+  $("sx").focus();
+}
+function closeShare(){
+  if(!shareOpen)return;
+  shareOpen=false;
+  $("sharebg").classList.remove("on");$("sharecard").classList.remove("on");
+  if(shareFrom&&shareFrom.focus){try{shareFrom.focus({preventScroll:true})}catch(e){}}
+}
+function copyText(txt,done){
+  function manual(){var i=$("shareurl");if(i){i.focus();i.select()}done(false)}
+  try{navigator.clipboard.writeText(txt).then(function(){done(true)},manual)}catch(err){manual()}
+}
+
+/* estado */
+var S={q:"",g:"all",st:"all",sort:"tax",view:"grid"};
+try{var sv=localStorage.getItem("aves-view");if(sv==="list"||sv==="grid")S.view=sv}catch(e){}
+
+/* controles */
+(function(){
+  var opts='<option value="all">Todos los estados</option>';
+  Object.keys(STATUS).forEach(function(k){opts+='<option value="'+k+'">'+esc(STATUS[k])+'</option>'});
+  $("status").innerHTML=opts;
+})();
+function buildChips(){
+  var base=B.filter(function(b){return S.st==="all"||b.r===S.st});
+  var h='<button class="chip" aria-pressed="'+(S.g==="all")+'" data-g="all">Todas <i>'+base.length+'</i></button>';
+  GROUPS.forEach(function(g){
+    var c=base.filter(function(b){return b.g===g.k}).length;
+    h+='<button class="chip" aria-pressed="'+(S.g===g.k)+'" data-g="'+g.k+'" title="'+esc(g.o)+'">'+esc(g.n)+' <i>'+c+'</i></button>';
+  });
+  $("chips").innerHTML=h;
+}
+
+function filtered(){
+  var q=norm(S.q).trim().split(/\s+/).filter(Boolean);
+  var r=B.filter(function(b){
+    if(S.g!=="all"&&b.g!==S.g)return false;
+    if(S.st!=="all"&&b.r!==S.st)return false;
+    for(var i=0;i<q.length;i++){if(b.hay.indexOf(q[i])<0)return false}
+    return true;
+  });
+  var cmp={tax:function(a,b){return a.i-b.i},az:function(a,b){return a.n.localeCompare(b.n,"es")},big:function(a,b){return b.mid-a.mid},small:function(a,b){return a.mid-b.mid},heavy:function(a,b){return (b.w[0]+b.w[1])-(a.w[0]+a.w[1])}}[S.sort];
+  return r.sort(cmp);
+}
+
+function sizeBar(b){
+  var a=pos(b.l[0]),z=pos(b.l[1]);
+  var ticks=TICKS.map(function(t){return '<span class="tk" style="left:'+pos(t)+'%"></span>'}).join("");
+  return '<div class="size"><div class="track" aria-hidden="true">'+ticks+'<span class="rng" style="left:'+a+'%;width:'+Math.max(z-a,3)+'%"></span></div><div class="sizes"><span><b>'+range(b.l,"cm")+'</b></span><span>'+weight(b.w)+'</span></div></div>';
+}
+function card(b){
+  return '<article class="card" data-id="'+b.id+'" tabindex="-1">'+
+    '<div class="top"><div><div class="grp">'+esc(GMAP[b.g].n)+'</div><h3>'+esc(b.n)+'</h3><div class="sci">'+esc(b.s)+'</div></div>'+
+    '<span class="pill st-'+b.r+'">'+esc(STATUS[b.r])+'</span></div>'+
+    '<p class="fact">'+esc(b.d)+'</p>'+sizeBar(b)+
+    '<button class="view" data-id="'+b.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Ver imagen</button></article>';
+}
+function render(){
+  var list=filtered();
+  $("grid").className="grid"+(S.view==="list"?" list":"");
+  $("grid").innerHTML=list.length?list.map(card).join(""):'<div class="empty"><h3>No hay aves con esos filtros</h3><p>Probá con otro nombre, o limpiá los filtros para ver las '+B.length+' especies.</p></div>';
+  $("count").textContent=list.length===B.length?"Mostrando las "+B.length+" especies":"Mostrando "+list.length+" de "+B.length+" especies";
+  $("reset").hidden=!(S.q||S.g!=="all"||S.st!=="all");
+  $("vGrid").setAttribute("aria-pressed",S.view==="grid");
+  $("vList").setAttribute("aria-pressed",S.view==="list");
+  buildChips();
+}
+
+/* panel */
+var lastFocus=null,openId=null;
+var PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+function links(b){
+  var base="https://www.argentinat.org/observations?photos=true&verifiable=any&taxon_name="+encodeURIComponent(b.s);
+  return {near:base+"&lat=-37.8786&lng=-67.8&radius=150&order_by=observed_on",all:base};
+}
+function openPanel(id,fromHash){
+  var b=B.filter(function(x){return x.id===id})[0];if(!b)return;
+  if(!openId)lastFocus=document.activeElement;
+  openId=id;
+  var L=links(b);
+  var mids=B.map(function(x){return x.mid}).sort(function(a,c){return a-c});
+  var below=mids.filter(function(m){return m<b.mid}).length;
+  var pct=Math.round(below/(B.length-1)*100);
+  var dots=mids.map(function(m){return '<span class="dot" style="left:'+pos(m)+'%"></span>'}).join("");
+  var sibs=B.filter(function(x){return x.g===b.g&&x.id!==b.id}).map(function(x){return '<button class="chip" data-open="'+x.id+'">'+esc(x.n)+'</button>'}).join("");
+  $("panel").innerHTML='<button class="pclose" aria-label="Cerrar ficha" id="pclose">×</button><div class="pbody">'+
+   '<div class="photo"><div class="grp" style="color:var(--head-muted)">'+esc(GMAP[b.g].o)+'</div><h2 id="pname">'+esc(b.n)+'</h2><div class="sci">'+esc(b.s)+'</div><span class="pill st-'+b.r+'">'+esc(STATUS[b.r])+'</span>'+
+   '<div class="gallery"><h3>Fotos de Argentinat</h3><div id="photos"></div><p>Observaciones de la comunidad de Argentinat, primero las de Catriel y 150 km a la redonda.</p><div class="gbtns"><a class="p" href="'+L.near+'" target="_blank" rel="noopener">Fotos de Catriel y zona '+PIN+'</a><a class="s" href="'+L.all+'" target="_blank" rel="noopener">Toda Argentina '+PIN+'</a></div></div></div>'+
+   '<dl class="dl"><div><dt>Rasgos para reconocerla</dt><dd>'+esc(b.d)+'</dd></div><div><dt>Hábitat y registro local</dt><dd>'+esc(b.h)+'</dd></div><div><dt>Alimentación</dt><dd>'+esc(b.a)+'</dd></div><div><dt>Función ecológica</dt><dd>'+esc(b.e)+'</dd></div><div><dt>Tamaño y peso</dt><dd>'+range(b.l,"cm")+' · '+weight(b.w)+'</dd></div></dl>'+
+   '<div class="share-sec"><button class="sharebtn" data-share="bird" data-id="'+b.id+'">'+SHAREICON+'Compartir esta ave</button></div>'+
+   '<div class="cmp"><h3>Comparada con las '+B.length+' aves del catálogo</h3><div><span class="big">'+pct+' %</span> de las especies son más chicas</div><div class="rank" aria-hidden="true"><span class="line"></span>'+dots+'<span class="me" style="left:'+pos(b.mid)+'%"></span></div><div class="rank-l"><span>8 cm</span><span>140 cm</span></div></div>'+
+   (sibs?'<div class="sib"><h3>Otras de su grupo: '+esc(GMAP[b.g].n)+'</h3><div class="chips">'+sibs+'</div></div>':'')+'</div>';
+  $("panel").classList.add("on");$("scrim").classList.add("on");document.body.classList.add("lock");
+  $("panel").scrollTop=0;
+  $("pclose").focus({preventScroll:true});
+  loadPhotos(b);
+  if(!fromHash&&location.hash!=="#"+id){location.hash=id}
+}
+/* Fotos en vivo desde la API pública de iNaturalist (red de Argentinat).
+   Orden de prioridad: Catriel (150 km), Patagonia norte (600 km), toda Argentina.
+   Si el sitio donde se aloja la página no permite la consulta, se queda el botón de enlace. */
+var ptok=0;
+var TIERS=[{r:150,t:"Catriel y alrededores"},{r:600,t:"Patagonia norte"},{r:0,t:"Argentina"}];
+function fetchJ(url,ms){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);
+  return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("http "+r.status);return r.json()},function(e){clearTimeout(t);throw e});
+}
+function obsUrl(name,tier){
+  var u="https://api.inaturalist.org/v1/observations?taxon_name="+encodeURIComponent(name)+"&photos=true&quality_grade=research&photo_license=cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc0&order_by=votes&per_page=12&locale=es";
+  return tier.r?u+"&lat=-37.8786&lng=-67.8&radius="+tier.r:u+"&place_id=7190";
+}
+function showPhotos(got){
+  var box=$("photos");if(!box)return;
+  var figs=got.map(function(p){
+    return '<figure><img src="'+esc(p.u)+'" alt="'+esc(p.alt)+'" loading="lazy" referrerpolicy="no-referrer"><figcaption><b>'+esc(p.t)+'</b><br>'+esc(p.pl||"Sin lugar indicado")+(p.d?" · "+esc(p.d):"")+'<br>'+esc(p.by||"")+' · <a href="https://www.argentinat.org/observations/'+p.id+'" target="_blank" rel="noopener">ver observación</a></figcaption></figure>';
+  }).join("");
+  box.innerHTML='<div class="ph-wrap"><div class="strip" id="strip" tabindex="0" aria-label="Fotos de la especie">'+figs+'</div><div class="pnav"><button id="pPrev" aria-label="Foto anterior">‹</button><button id="pNext" aria-label="Foto siguiente">›</button></div></div>';
+  [].forEach.call(box.querySelectorAll("img"),function(im){im.addEventListener("error",function(){var f=im.closest("figure");if(f)f.remove()})});
+  var s=$("strip");
+  function by(d){s.scrollBy({left:d*(s.clientWidth*.8),behavior:"smooth"})}
+  $("pPrev").addEventListener("click",function(){by(-1)});
+  $("pNext").addEventListener("click",function(){by(1)});
+  s.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){e.preventDefault();by(1)}else if(e.key==="ArrowLeft"){e.preventDefault();by(-1)}});
+}
+function loadPhotos(b){
+  var tok=++ptok,box=$("photos");if(!box)return;
+  box.innerHTML='<p class="ph-msg">Buscando fotos cerca de Catriel…</p>';
+  var got=[],seen={},i=0;
+  function done(){if(tok!==ptok)return;if(got.length)showPhotos(got);else box.innerHTML=""}
+  function step(){
+    if(i>=TIERS.length)return done();
+    var tier=TIERS[i++];
+    fetchJ(obsUrl(b.s,tier),8000).then(function(j){
+      if(tok!==ptok)return;
+      (j.results||[]).forEach(function(o){
+        var p=(o.photos||[])[0];
+        if(!p||!p.url||seen[p.id]||got.length>=10)return;
+        var u=String(p.url).replace("square","medium");
+        if(u.indexOf("https://")!==0)return;
+        seen[p.id]=1;
+        got.push({u:u,by:p.attribution,pl:o.place_guess,d:o.observed_on,t:tier.t,id:Number(o.id),alt:b.n+" ("+b.s+")"});
+      });
+      if(got.length>=6)done();else step();
+    }).catch(function(){done()});
+  }
+  step();
+}
+function closePanel(fromHash){
+  if(!openId)return;
+  openId=null;ptok++;
+  $("panel").classList.remove("on");$("scrim").classList.remove("on");document.body.classList.remove("lock");
+  if(!fromHash&&location.hash){location.hash=""}
+  if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true})}catch(e){}}
+}
+function route(){
+  var h=location.hash.replace(/^#/,"");
+  if(h&&B.some(function(b){return b.id===h}))openPanel(h,true);else closePanel(true);
+}
+
+/* eventos */
+var tmr;
+$("q").addEventListener("input",function(e){clearTimeout(tmr);var v=e.target.value;tmr=setTimeout(function(){S.q=v;render()},120)});
+$("status").addEventListener("change",function(e){S.st=e.target.value;render()});
+$("sort").addEventListener("change",function(e){S.sort=e.target.value;render()});
+$("vGrid").addEventListener("click",function(){S.view="grid";try{localStorage.setItem("aves-view","grid")}catch(e){}render()});
+$("vList").addEventListener("click",function(){S.view="list";try{localStorage.setItem("aves-view","list")}catch(e){}render()});
+$("chips").addEventListener("click",function(e){var c=e.target.closest("[data-g]");if(!c)return;S.g=c.getAttribute("data-g");render()});
+$("reset").addEventListener("click",function(){S.q="";S.g="all";S.st="all";$("q").value="";$("status").value="all";render()});
+$("dice").addEventListener("click",function(){var l=filtered();if(!l.length)l=B;openPanel(l[Math.floor(Math.random()*l.length)].id)});
+$("grid").addEventListener("click",function(e){var c=e.target.closest("[data-id]");if(c)openPanel(c.getAttribute("data-id"))});
+$("panel").addEventListener("click",function(e){
+  if(e.target.closest("#pclose")){closePanel();return}
+  var o=e.target.closest("[data-open]");if(o)openPanel(o.getAttribute("data-open"));
+});
+$("scrim").addEventListener("click",function(){closePanel()});
+document.addEventListener("click",function(e){
+  var s=e.target.closest("[data-share]");
+  if(s){
+    if(s.getAttribute("data-share")==="site"){
+      openShare({url:getSite(),text:"Observadores de Aves en Libertad (C25P): catálogo de las "+B.length+" aves de Catriel y la región",title:"Compartir esta página",sub:"Elegí dónde publicarla."},s);
+    }else{
+      var bb=B.filter(function(x){return x.id===s.getAttribute("data-id")})[0];
+      if(bb)openShare({url:getSite()+"#"+bb.id,text:bb.n+" ("+bb.s+"), ave de Catriel",title:"Compartir: "+bb.n,sub:"El enlace abre directo la ficha de esta ave."},s);
+    }
+    return;
+  }
+  if(e.target.closest("#sx")||e.target===$("sharebg")){closeShare();return}
+  if(e.target.closest("#sharecopy")){
+    copyText($("shareurl").value,function(ok){$("sharemsg").textContent=ok?"Enlace copiado.":"Copiá el enlace que quedó seleccionado."});
+    return;
+  }
+  if(e.target.closest("[data-ig]")){
+    copyText($("shareurl").value,function(ok){$("sharemsg").textContent=ok?"Enlace copiado. Instagram no permite publicar desde un botón: pegalo en tu historia, publicación o mensaje.":"Copiá el enlace de arriba y pegalo en Instagram."});
+  }
+});
+document.addEventListener("keydown",function(e){
+  if(shareOpen){
+    if(e.key==="Escape"){closeShare();return}
+    if(e.key==="Tab"){
+      var sf=[].slice.call($("sharecard").querySelectorAll("a[href],button,input"));
+      var s0=sf[0],s1=sf[sf.length-1];
+      if(e.shiftKey&&document.activeElement===s0){e.preventDefault();s1.focus()}
+      else if(!e.shiftKey&&document.activeElement===s1){e.preventDefault();s0.focus()}
+    }
+    return;
+  }
+  if(e.key==="Escape"&&openId){closePanel();return}
+  if(e.key==="Tab"&&openId){
+    var f=[].slice.call($("panel").querySelectorAll("a[href],button"));if(!f.length)return;
+    var first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
+window.addEventListener("hashchange",route);
+
+Array.prototype.forEach.call(document.querySelectorAll("img[data-logo]"),function(i){i.src=$("logo").src});
+render();route();
+})();
+</script>
+
+</body></html>
